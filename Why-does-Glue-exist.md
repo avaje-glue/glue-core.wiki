@@ -13,7 +13,7 @@ For example, if a service takes 1 minute to start and we roll out a release into
 
 Slow startup becomes a larger issue with more services and larger clusters in production but we are also doing `Continuous Integration` and our build pipelines are looking to rollout releases for testing all the time.
 
-> Fast starting services is important
+> Fast startup of services is important
 
 # Shutdown
 
@@ -30,17 +30,23 @@ What we need our Applications to do is when they are requested to shutdown is:
 
 A feature of Docker is layered file systems. When we build a War or Uber Jar our 'layer' is our application code `plus all the dependencies`.  Typically the dependencies are vastly larger than our actual code.
 
-## Old Fashioned Classpath - lib/*
+### Old Fashioned Classpath - lib/*
 
 From a Docker build perspective we are a lot better off by using a plan old classpath where we add our dependencies (`lib/*`) and then add our application code. As long as the dependencies do not change then Docker will use the cached layer for the dependencies.
 
-A Docker version built this way will have much smaller diff (only our application code).
+A Docker version built this way will have much smaller diff (only our application code). This means a faster build, faster to push and pull images to docker registry and that we take a whole less disk space doing this. 
 
 
 # Docker friendly - resource limits
 
-A colleague describes this as `being a good neighbour`
+A colleague describes this as `being a good neighbour` which I think is a good description.  Each of our services (docker containers) should run with limits set for CPU and memory. This means that they will `play nicely` with all the other services that are running in the cluster and will not hog resources.
+
+> Be a Good Neighbour - play nicely with other services in the cluster and don't hog resources
  
+As developers running laptops with 8 cpus and 32G ram we sometimes don't notice when our services are a bit too slow and a bit too hungry.  Right now I think Spring Boot falls into this category where it has seemingly so much focus on `auto everything` for developer convenience with little regard for startup time and resource consumption. 
+
+> We need to consider limiting or completely remove classpath scanning
+
 
 
 
